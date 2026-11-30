@@ -6,6 +6,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.*;
 import java.util.function.Function;
@@ -23,7 +24,7 @@ class EventTest {
     static Stream<Arguments> types() {
         return Stream.of(
                 Arguments.of(PAYLOAD, EventType.ORDER_CREATED),
-                Arguments.of(new PaymentReceivedPayload(), EventType.PAYMENT_RECEIVED)
+                Arguments.of(new PaymentReceivedPayload(BigDecimal.valueOf(100), Currency.getInstance("USD")), EventType.PAYMENT_RECEIVED)
         );
     }
 
