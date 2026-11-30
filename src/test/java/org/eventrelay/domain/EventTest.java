@@ -7,10 +7,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.time.Instant;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
@@ -21,7 +18,7 @@ class EventTest {
     private static final Instant RECEIVED_AT = Instant.parse("2026-11-29T10:15:30Z");
     private static final String SOURCE = "source-test";
     private static final String IDEMPOTENCY_KEY = "idempotencyKey-test";
-    private static final EventPayload PAYLOAD = new OrderCreatedPayload();
+    private static final EventPayload PAYLOAD = new OrderCreatedPayload(List.of("Product-test"));
 
     static Stream<Arguments> types() {
         return Stream.of(
