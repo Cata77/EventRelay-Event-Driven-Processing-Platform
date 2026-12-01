@@ -46,6 +46,8 @@ public record Event(
     }
 
     public Event transitionTo(EventStatus newStatus) {
+        Objects.requireNonNull(newStatus, "newStatus cannot be null");
+
         if (status.canTransitionTo(newStatus)) {
             return new Event(id, newStatus, receivedAt, source, idempotencyKey, partiallyEnriched, payload);
         }

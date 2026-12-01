@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.math.BigDecimal;
@@ -144,5 +145,17 @@ class EventTest {
 
         assertEquals(from, original.status());
         assertEquals(expected, next);
+    }
+
+    @ParameterizedTest
+    @EnumSource(EventStatus.class)
+    void transitionToNullStatusShouldThrowNullPointerException(EventStatus from) {
+        Event event = Event.rehydrate(UUID.randomUUID(), from, RECEIVED_AT, SOURCE, IDEMPOTENCY_KEY, false, PAYLOAD);
+
+        NullPointerException exception = assertThrows(NullPointerException.class, () ->
+                event.transitionTo(null)
+        );
+
+        assertEquals("newStatus cannot be null", exception.getMessage());
     }
 }
