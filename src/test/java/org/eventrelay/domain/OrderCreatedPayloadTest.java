@@ -8,11 +8,11 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class OrderCreatedPayloadTest {
+class OrderCreatedPayloadTest {
     private static final List<String> PRODUCT_LIST = List.of("Product-test");
 
     @Test
-    void validProductListShouldReturnExpectedResult() {
+    void validProductListShouldBeKept() {
         OrderCreatedPayload orderCreatedPayload = new OrderCreatedPayload(PRODUCT_LIST);
 
         assertEquals(PRODUCT_LIST, orderCreatedPayload.products());

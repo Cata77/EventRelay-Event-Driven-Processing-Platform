@@ -14,7 +14,7 @@ public record PaymentReceivedPayload(
         Objects.requireNonNull(currency, "currency cannot be null");
 
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("amount cannot be negative or zero");
+            throw new IllegalArgumentException("amount must be positive");
         }
     }
 }

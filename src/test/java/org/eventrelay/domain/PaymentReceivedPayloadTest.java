@@ -13,7 +13,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public class PaymentReceivedPayloadTest {
+class PaymentReceivedPayloadTest {
     private static final BigDecimal AMOUNT = new BigDecimal(100);
     private static final Currency CURRENCY = Currency.getInstance("USD");
 
@@ -25,7 +25,7 @@ public class PaymentReceivedPayloadTest {
     }
 
     @Test
-    void validAmountShouldReturnNewPayload() {
+    void validAmountAndCurrencyShouldBeKept() {
         PaymentReceivedPayload paymentReceivedPayload = new PaymentReceivedPayload(AMOUNT, CURRENCY);
 
         assertEquals(AMOUNT, paymentReceivedPayload.amount());
@@ -53,15 +53,17 @@ public class PaymentReceivedPayloadTest {
     void negativeAmountShouldThrowIllegalArgumentException() {
         BigDecimal amount = new BigDecimal("-1");
 
-        assertThrows(IllegalArgumentException.class, () ->
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
                 new PaymentReceivedPayload(amount, CURRENCY));
+        assertEquals("amount must be positive", exception.getMessage());
     }
 
     @Test
     void zeroAmountShouldThrowIllegalArgumentException() {
         BigDecimal amount = new BigDecimal("0.00");
 
-        assertThrows(IllegalArgumentException.class, () ->
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
                 new PaymentReceivedPayload(amount, CURRENCY));
+        assertEquals("amount must be positive", exception.getMessage());
     }
 }
