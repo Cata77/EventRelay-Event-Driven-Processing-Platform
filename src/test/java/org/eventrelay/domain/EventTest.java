@@ -77,9 +77,21 @@ class EventTest {
 
     static Stream<Arguments> validTransitions() {
         return Stream.of(
-                Arguments.of(EventStatus.RECEIVED, EventStatus.IN_PROGRESS),
-                Arguments.of(EventStatus.IN_PROGRESS, EventStatus.COMPLETED),
-                Arguments.of(EventStatus.IN_PROGRESS, EventStatus.FAILED)
+                Arguments.of(EventStatus.RECEIVED, EventStatus.IN_PROGRESS, false),
+                Arguments.of(EventStatus.IN_PROGRESS, EventStatus.COMPLETED, true),
+                Arguments.of(EventStatus.IN_PROGRESS, EventStatus.FAILED, true)
+        );
+    }
+
+    static Stream<Arguments> allowedStatusAndPartiallyEnrichedCombinations() {
+        return Stream.of(
+                Arguments.of(EventStatus.RECEIVED, false),
+                Arguments.of(EventStatus.IN_PROGRESS, false),
+                Arguments.of(EventStatus.IN_PROGRESS, true),
+                Arguments.of(EventStatus.COMPLETED, true),
+                Arguments.of(EventStatus.COMPLETED, false),
+                Arguments.of(EventStatus.FAILED, false),
+                Arguments.of(EventStatus.FAILED, true)
         );
     }
 
@@ -134,9 +146,8 @@ class EventTest {
 
     @ParameterizedTest(name = "{0} -> {1}")
     @MethodSource("validTransitions")
-    void validTransitionShouldReturnNewEventWithOriginalUnchanged(EventStatus from, EventStatus to) {
+    void validTransitionShouldReturnNewEventWithOriginalUnchanged(EventStatus from, EventStatus to, boolean partiallyEnriched) {
         UUID eventId = UUID.randomUUID();
-        boolean partiallyEnriched = true;
 
         Event original = Event.rehydrate(eventId, from, RECEIVED_AT, SOURCE, IDEMPOTENCY_KEY, partiallyEnriched, PAYLOAD);
         Event expected = Event.rehydrate(eventId, to, RECEIVED_AT, SOURCE, IDEMPOTENCY_KEY, partiallyEnriched, PAYLOAD);
@@ -157,5 +168,21 @@ class EventTest {
         );
 
         assertEquals("newStatus cannot be null", exception.getMessage());
+    }
+
+    @Test
+    void receivedEventCannotBePartiallyEnriched() {
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
+                Event.rehydrate(UUID.randomUUID(), EventStatus.RECEIVED, RECEIVED_AT, SOURCE, IDEMPOTENCY_KEY, true, PAYLOAD)
+        );
+        assertEquals("event with RECEIVED status cannot have partiallyEnriched true", exception.getMessage());
+    }
+
+    @ParameterizedTest(name = "{0}, partiallyEnriched={1}")
+    @MethodSource("allowedStatusAndPartiallyEnrichedCombinations")
+    void allowedStatusAndPartiallyEnrichedCombinationShouldBeAccepted(EventStatus status, boolean partiallyEnriched) {
+        assertDoesNotThrow(() ->
+                Event.rehydrate(UUID.randomUUID(), status, RECEIVED_AT, SOURCE, IDEMPOTENCY_KEY, partiallyEnriched, PAYLOAD)
+        );
     }
 }

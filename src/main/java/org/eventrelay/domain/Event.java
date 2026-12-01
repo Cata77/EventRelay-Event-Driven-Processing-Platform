@@ -27,6 +27,10 @@ public record Event(
         if (idempotencyKey.isBlank()) {
             throw new IllegalArgumentException("idempotencyKey cannot be blank");
         }
+
+        if (status == EventStatus.RECEIVED && partiallyEnriched) {
+            throw new IllegalArgumentException("event with RECEIVED status cannot have partiallyEnriched true");
+        }
     }
 
     public static Event received(Instant receivedAt, String source, String idempotencyKey, EventPayload payload) {
