@@ -28,8 +28,8 @@ public record Event(
             throw new IllegalArgumentException("idempotencyKey cannot be blank");
         }
 
-        if (status == EventStatus.RECEIVED && partiallyEnriched) {
-            throw new IllegalArgumentException("event with RECEIVED status cannot have partiallyEnriched true");
+        if (status != EventStatus.COMPLETED && partiallyEnriched) {
+            throw new IllegalArgumentException("event that is not COMPLETED cannot have partiallyEnriched true");
         }
     }
 
@@ -49,7 +49,26 @@ public record Event(
         return new Event(id, status, receivedAt, source, idempotencyKey, partiallyEnriched, payload);
     }
 
-    public Event transitionTo(EventStatus newStatus) {
+    public Event start() {
+        return transitionTo(EventStatus.IN_PROGRESS);
+    }
+
+    public Event complete() {
+        return transitionTo(EventStatus.COMPLETED);
+    }
+
+    public Event completePartially() {
+        Event event = transitionTo(EventStatus.COMPLETED);
+
+        return new Event(event.id, event.status, event.receivedAt, event.source, event.idempotencyKey, true, event.payload);
+    }
+
+    public Event fail() {
+        return transitionTo(EventStatus.FAILED);
+    }
+
+
+    private Event transitionTo(EventStatus newStatus) {
         Objects.requireNonNull(newStatus, "newStatus cannot be null");
 
         if (status.canTransitionTo(newStatus)) {
