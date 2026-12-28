@@ -1,10 +1,10 @@
-package org.eventrelay;
+package org.eventrelay.api;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class EventRelayPlatformApplicationTests {
+class EventApiApplicationTests {
 
     @Test
     void contextLoads() {

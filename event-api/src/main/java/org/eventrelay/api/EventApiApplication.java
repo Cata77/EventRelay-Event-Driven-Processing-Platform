@@ -1,13 +1,13 @@
-package org.eventrelay;
+package org.eventrelay.api;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class EventRelayPlatformApplication {
+public class EventApiApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(EventRelayPlatformApplication.class, args);
+        SpringApplication.run(EventApiApplication.class, args);
     }
 
 }

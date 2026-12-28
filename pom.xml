@@ -11,6 +11,7 @@
     <groupId>org.eventrelay</groupId>
     <artifactId>EventRelayPlatform</artifactId>
     <version>0.0.1-SNAPSHOT</version>
+    <packaging>pom</packaging>
     <name>EventRelay Platform</name>
     <description>EventRelay Platform</description>
     <url/>
@@ -26,29 +27,22 @@
         <tag/>
         <url/>
     </scm>
+    <modules>
+        <module>event-domain</module>
+        <module>event-api</module>
+        <module>enrichment-worker</module>
+    </modules>
     <properties>
         <java.version>25</java.version>
     </properties>
-    <dependencies>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-webmvc</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-webmvc-test</artifactId>
-            <scope>test</scope>
-        </dependency>
-    </dependencies>
-
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-maven-plugin</artifactId>
-            </plugin>
-        </plugins>
-    </build>
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.eventrelay</groupId>
+                <artifactId>event-domain</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
 </project>
