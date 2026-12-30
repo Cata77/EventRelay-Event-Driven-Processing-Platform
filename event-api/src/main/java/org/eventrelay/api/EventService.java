@@ -2,11 +2,13 @@ package org.eventrelay.api;
 
 import org.eventrelay.domain.Event;
 import org.eventrelay.domain.EventPayload;
+import org.springframework.stereotype.Service;
 
 import java.time.Clock;
 import java.util.Optional;
 import java.util.UUID;
 
+@Service
 public class EventService {
     private final EventRepository repository;
     private final Clock clock;

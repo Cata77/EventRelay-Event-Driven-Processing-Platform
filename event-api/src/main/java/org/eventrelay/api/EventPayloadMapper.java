@@ -6,6 +6,7 @@ import org.eventrelay.domain.EventPayload;
 import org.eventrelay.domain.EventType;
 import org.eventrelay.domain.OrderCreatedPayload;
 import org.eventrelay.domain.PaymentReceivedPayload;
+import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -15,6 +16,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+@Component
 public class EventPayloadMapper {
     private final ObjectMapper objectMapper;
     private final Validator validator;
