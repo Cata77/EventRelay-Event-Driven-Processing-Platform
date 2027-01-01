@@ -11,10 +11,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-import java.util.Currency;
-import java.util.Objects;
-import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.*;
 
 @Component
 public class EventPayloadMapper {
@@ -29,7 +26,7 @@ public class EventPayloadMapper {
     EventPayload map(String type, JsonNode payload) {
         Objects.requireNonNull(payload, "payload must not be null");
         if (payload.isNull()) {
-            throw new InvalidEventRequestException("JSON payload cannot be null");
+            throw new InvalidEventRequestException("JSON payload cannot be null", List.of(new InvalidField("payload", "must not be null")));
         }
 
         EventType eventType = convertToEventType(type);
@@ -43,7 +40,7 @@ public class EventPayloadMapper {
         try {
             return EventType.valueOf(type);
         } catch (IllegalArgumentException e) {
-            throw new InvalidEventRequestException("Unknown event type: " + type, e);
+            throw new InvalidEventRequestException("Unknown event type: " + type, e, List.of(new InvalidField("type", "must be a supported event type")));
         }
     }
 
@@ -54,7 +51,7 @@ public class EventPayloadMapper {
         try {
             currency = Currency.getInstance(request.currency());
         } catch (IllegalArgumentException e) {
-            throw new InvalidEventRequestException("Invalid currency conversion for " + request.currency(), e);
+            throw new InvalidEventRequestException("Invalid currency conversion for " + request.currency(), e, List.of(new InvalidField("payload.currency", "must be a valid ISO 4217 code")));
         }
 
         return new PaymentReceivedPayload(request.amount(), currency);
@@ -72,16 +69,16 @@ public class EventPayloadMapper {
         try {
             request = objectMapper.treeToValue(payload, type);
         } catch (JacksonException e) {
-            throw new InvalidEventRequestException("Unable to parse payload", e);
+            throw new InvalidEventRequestException("Unable to parse payload", e, List.of());
         }
 
         Set<ConstraintViolation<T>> violations = validator.validate(request);
         if (!violations.isEmpty()) {
-            String message = violations.stream()
-                    .map(v -> v.getPropertyPath() + ": " + v.getMessage())
-                    .sorted()
-                    .collect(Collectors.joining(", "));
-            throw new InvalidEventRequestException(message);
+            List<InvalidField> errors = violations.stream()
+                    .map(v -> new InvalidField("payload." + v.getPropertyPath().toString(), v.getMessage()))
+                    .sorted(Comparator.comparing(InvalidField::field).thenComparing(InvalidField::message))
+                    .toList();
+            throw new InvalidEventRequestException("Payload validation failed", errors);
         }
 
         return request;

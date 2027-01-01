@@ -82,7 +82,26 @@ class EventPayloadMapperTest {
 
         InvalidEventRequestException exception = assertThrows(InvalidEventRequestException.class,
                 () -> eventPayloadMapper.map("PAYMENT_RECEIVED", payload));
-        assertTrue(exception.getMessage().startsWith("amount"));
+        assertTrue(exception.getInvalidFieldList().getFirst().field().startsWith("payload.amount"));
+    }
+
+    @Test
+    void negativeAmountAndNoCurrencyPaymentRequestShouldThrowInvalidEventRequestException() {
+        JsonNode payload = mapper.readTree("""
+            {
+                "amount": -5
+            }
+            """);
+
+        InvalidEventRequestException exception = assertThrows(InvalidEventRequestException.class,
+                () -> eventPayloadMapper.map("PAYMENT_RECEIVED", payload));
+        assertEquals(
+                List.of(
+                        new InvalidField("payload.amount", "must be greater than 0"),
+                        new InvalidField("payload.currency", "must not be blank")
+                ),
+                exception.getInvalidFieldList()
+        );
     }
 
     @Test
@@ -98,6 +117,7 @@ class EventPayloadMapperTest {
 
         InvalidEventRequestException exception = assertThrows(InvalidEventRequestException.class, () -> eventPayloadMapper.map("PAYMENT_RECEIVED", payload));
         assertEquals("JSON payload cannot be null", exception.getMessage());
+        assertEquals(List.of(new InvalidField("payload", "must not be null")), exception.getInvalidFieldList());
     }
 
     @Test
@@ -112,6 +132,7 @@ class EventPayloadMapperTest {
         InvalidEventRequestException exception = assertThrows(InvalidEventRequestException.class,
                 () -> eventPayloadMapper.map("FOO", payload));
         assertInstanceOf(IllegalArgumentException.class, exception.getCause());
+        assertEquals(List.of(new InvalidField("type", "must be a supported event type")), exception.getInvalidFieldList());
     }
 
     @Test
@@ -140,6 +161,7 @@ class EventPayloadMapperTest {
         InvalidEventRequestException exception = assertThrows(InvalidEventRequestException.class,
                 () -> eventPayloadMapper.map("PAYMENT_RECEIVED", payload));
         assertInstanceOf(IllegalArgumentException.class, exception.getCause());
+        assertEquals(List.of(new InvalidField("payload.currency", "must be a valid ISO 4217 code")), exception.getInvalidFieldList());
     }
 
     @Test
