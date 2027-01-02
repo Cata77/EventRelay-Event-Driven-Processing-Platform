@@ -9,6 +9,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.Comparator;
 import java.util.List;
@@ -46,6 +47,18 @@ public class EventExceptionHandler {
     ProblemDetail handle(RuntimeException e, HttpServletRequest request) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Internal application error");
         log.error("{} request failed for {}", request.getMethod(), request.getRequestURI(), e);
+        return problem;
+    }
+
+    @ExceptionHandler(EventNotFoundException.class)
+    ProblemDetail handle(EventNotFoundException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    ProblemDetail handle(MethodArgumentTypeMismatchException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Invalid request parameter");
+        problem.setProperty("errors", List.of(new InvalidField(e.getName(), "must be a valid UUID")));
         return problem;
     }
 }
