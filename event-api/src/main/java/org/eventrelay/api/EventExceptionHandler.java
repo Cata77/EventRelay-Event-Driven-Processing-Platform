@@ -1,5 +1,8 @@
 package org.eventrelay.api;
 
+import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -12,6 +15,7 @@ import java.util.List;
 
 @RestControllerAdvice
 public class EventExceptionHandler {
+    private static final Logger log = LoggerFactory.getLogger(EventExceptionHandler.class);
 
     @ExceptionHandler(InvalidEventRequestException.class)
     ProblemDetail handle(InvalidEventRequestException e) {
@@ -35,6 +39,13 @@ public class EventExceptionHandler {
     ProblemDetail handle(HttpMessageNotReadableException e) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Request body is missing or malformed");
         problem.setProperty("errors", List.of());
+        return problem;
+    }
+
+    @ExceptionHandler(RuntimeException.class)
+    ProblemDetail handle(RuntimeException e, HttpServletRequest request) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Internal application error");
+        log.error("{} request failed for {}", request.getMethod(), request.getRequestURI(), e);
         return problem;
     }
 }
